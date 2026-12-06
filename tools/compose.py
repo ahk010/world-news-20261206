@@ -209,16 +209,29 @@ def main():
     items = '5 tankers ablaze in Hormuz · 13 killed at Fort Hood in 2009 · 1.1M Gambian voters registered · $1.5T Pentagon budget request · $41K Bitcoin after 13.8% fall'
     draw.text((24 + draw.textlength('BY THE NUMBERS', font=f_by) + 12, by_y+18), items, font=f_small, fill=(180,180,180))
 
-    # Footer three lines at y=940,955,970
+    # ALSO TODAY strip at y=895 height 34
+    also_y = 895
+    also_h = 34
+    also_bar = Image.new('RGBA', (W, also_h), (6,20,40,255))
+    img.paste(also_bar, (0, also_y), also_bar)
+    f_also_label = ImageFont.truetype(BOLD, 10)
+    f_also_right = ImageFont.truetype(REG, 8)
+    draw.text((16, also_y+8), 'ALSO TODAY', font=f_also_label, fill=orange)
+    right_text = 'Hasan execution cleared · RSF strikes Blue Nile · China water cannon · NZ Labour recount · Bolsonaro discharged · Sarov nuclear accident · Channel deaths · Botswana diamond tour'
+    # place right text aligned to right with padding
+    rt_w = draw.textlength(right_text, font=f_also_right)
+    draw.text((W-16-rt_w, also_y+10), right_text, font=f_also_right, fill=(180,180,180))
+
+    # Footer three lines at y=955,970,985
     f_footer = ImageFont.truetype(REG, 8)
     footer1 = 'DATE CHECK — every story dated 5-6 Dec 2026 · UTC day boundaries respected'
     footer2 = 'SOURCES: Reuters · AP · BBC · Al Jazeera · The Guardian · CNN · WSJ'
     footer3 = 'Original editorial layout · all images AI illustrations · compiled 6 Dec 2026'
     for i, t in enumerate([footer1, footer2, footer3]):
         w = draw.textlength(t, font=f_footer)
-        draw.text(((W-w)/2, 940 + i*15), t, font=f_footer, fill=(160,160,160))
+        draw.text(((W-w)/2, 955 + i*15), t, font=f_footer, fill=(160,160,160))
 
-    last_y = max(last_y_photos, last_y_headlines, by_y+bar_h, 970+15)
+    last_y = max(last_y_photos, last_y_headlines, by_y+bar_h, 985+15)
     if last_y > H:
         print('Warning: layout exceeds image height:', last_y)
     else:
