@@ -62,7 +62,6 @@ def draw_top(draw):
     f_o = ImageFont.truetype(BOLD, 10)
     f_white = ImageFont.truetype(BOLD, 44)
     f_sub = ImageFont.truetype(REG, 12)
-    # PIL FreeTypeFont uses getbbox or getmask; use textlength for centering
     draw.text(((W)/2 - draw.textlength('THE WORLD IN ONE PICTURE · SUNDAY', font=f_o)/2, 20),
               'THE WORLD IN ONE PICTURE · SUNDAY', fill=orange, font=f_o)
     draw.text(((W)/2 - draw.textlength('6 DECEMBER 2026', font=f_white)/2, 40),
@@ -86,7 +85,7 @@ def main():
     start_x = 16
     start_y = 150
     thumb_w = 250
-    thumb_h = 120
+    thumb_h = 170  # increased from 120
     gap = 8
 
     f_region = ImageFont.truetype(BOLD, 8)
@@ -107,21 +106,23 @@ def main():
             im = Image.new('RGB', (thumb_w, thumb_h), (100,100,100))
         imc = cover_resize(im, thumb_w, thumb_h)
         img.paste(imc, (x,y))
-        bar_h = 36
-        bar = Image.new('RGBA', (thumb_w, bar_h), (0,0,0,180))
+        # increase bar height proportionally
+        bar_h = 50
+        bar = Image.new('RGBA', (thumb_w, bar_h), (0,0,0,200))
         img.paste(bar, (x, y+thumb_h-bar_h), bar)
         rx = x+6
-        ry = y+thumb_h-bar_h+4
+        ry = y+thumb_h-bar_h+6
         draw.text((rx, ry), region, font=f_region, fill=orange)
         lines = wrap(title, f_title, thumb_w-12, 2)
-        ty = ry + 10
+        ty = ry + 12
         for li in lines:
             draw.text((rx, ty), li, font=f_title, fill=white)
-            # approximate line height using font size
-            ty += int(f_title.size * 1.1)
+            ty += int(f_title.size * 1.2)
 
     last_y_photos = start_y + 2*(thumb_h+gap) - gap
-    header_y = 420
+
+    # HEADLINES: header y=520, headlines start y=550, line height 26
+    header_y = 520
     f_h1 = ImageFont.truetype(BOLD, 14)
     f_h1r = ImageFont.truetype(REG, 8)
     draw.text((16, header_y), 'THE DAY IN 30 HEADLINES', font=f_h1, fill=orange)
@@ -130,8 +131,8 @@ def main():
 
     col_w = (W-32)/3
     col_x = [16 + int(i*col_w) for i in range(3)]
-    y0 = header_y + 28
-    line_h = 20
+    y0 = 550
+    line_h = 26
     f_region_h = ImageFont.truetype(BOLD, 8)
     f_head = ImageFont.truetype(REG, 9)
 
@@ -181,39 +182,43 @@ def main():
             draw.text((x, y), region, font=f_region_h, fill=orange)
             rx = x + draw.textlength(region, font=f_region_h) + 6
             maxw = int(col_w - (rx - x) - 6)
+            # truncate title by pixels and add ellipsis
             t = title
-            while draw.textlength(t, font=f_head) > maxw and t:
+            d = ImageDraw.Draw(Image.new('RGB',(1,1)))
+            while d.textlength(t, font=f_head) > maxw and t:
                 t = t[:-1]
             if t != title:
                 if len(t) > 3:
                     t = t[:-3] + '...'
                 else:
                     t = '...'
-            draw.text((rx, y-1), t, font=f_head, fill=white)
+            draw.text((rx, y+3), t, font=f_head, fill=white)
             if y+line_h > H-150:
                 overflow = True
 
     last_y_headlines = y0 + 10*line_h
-    by_y = 700
-    bar_h = 48
+
+    # BY THE NUMBERS at y=830, height 52
+    by_y = 830
+    bar_h = 52
     bar = Image.new('RGBA', (W-32, bar_h), (6,20,40,255))
     img.paste(bar, (16, by_y))
     f_by = ImageFont.truetype(BOLD, 12)
     f_small = ImageFont.truetype(REG, 9)
-    draw.text((24, by_y+8), 'BY THE NUMBERS', font=f_by, fill=orange)
+    draw.text((24, by_y+10), 'BY THE NUMBERS', font=f_by, fill=orange)
     items = '5 tankers ablaze in Hormuz · 13 killed at Fort Hood in 2009 · 1.1M Gambian voters registered · $1.5T Pentagon budget request · $41K Bitcoin after 13.8% fall'
-    draw.text((24 + draw.textlength('BY THE NUMBERS', font=f_by) + 12, by_y+14), items, font=f_small, fill=(180,180,180))
+    draw.text((24 + draw.textlength('BY THE NUMBERS', font=f_by) + 12, by_y+18), items, font=f_small, fill=(180,180,180))
 
+    # Footer three lines at y=940,955,970
     f_footer = ImageFont.truetype(REG, 8)
     footer1 = 'DATE CHECK — every story dated 5-6 Dec 2026 · UTC day boundaries respected'
     footer2 = 'SOURCES: Reuters · AP · BBC · Al Jazeera · The Guardian · CNN · WSJ'
     footer3 = 'Original editorial layout · all images AI illustrations · compiled 6 Dec 2026'
-    fy = 900
     for i, t in enumerate([footer1, footer2, footer3]):
         w = draw.textlength(t, font=f_footer)
-        draw.text(((W-w)/2, fy + i*15), t, font=f_footer, fill=(160,160,160))
+        draw.text(((W-w)/2, 940 + i*15), t, font=f_footer, fill=(160,160,160))
 
-    last_y = max(last_y_photos, last_y_headlines, by_y+bar_h, fy+30)
+    last_y = max(last_y_photos, last_y_headlines, by_y+bar_h, 970+15)
     if last_y > H:
         print('Warning: layout exceeds image height:', last_y)
     else:
