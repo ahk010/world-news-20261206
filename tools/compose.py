@@ -85,7 +85,7 @@ def main():
     start_x = 16
     start_y = 150
     thumb_w = 250
-    thumb_h = 170  # increased from 120
+    thumb_h = 170
     gap = 8
 
     f_region = ImageFont.truetype(BOLD, 8)
@@ -106,7 +106,6 @@ def main():
             im = Image.new('RGB', (thumb_w, thumb_h), (100,100,100))
         imc = cover_resize(im, thumb_w, thumb_h)
         img.paste(imc, (x,y))
-        # increase bar height proportionally
         bar_h = 50
         bar = Image.new('RGBA', (thumb_w, bar_h), (0,0,0,200))
         img.paste(bar, (x, y+thumb_h-bar_h), bar)
@@ -121,7 +120,6 @@ def main():
 
     last_y_photos = start_y + 2*(thumb_h+gap) - gap
 
-    # HEADLINES: header y=520, headlines start y=550, line height 26
     header_y = 520
     f_h1 = ImageFont.truetype(BOLD, 14)
     f_h1r = ImageFont.truetype(REG, 8)
@@ -182,7 +180,6 @@ def main():
             draw.text((x, y), region, font=f_region_h, fill=orange)
             rx = x + draw.textlength(region, font=f_region_h) + 6
             maxw = int(col_w - (rx - x) - 6)
-            # truncate title by pixels and add ellipsis
             t = title
             d = ImageDraw.Draw(Image.new('RGB',(1,1)))
             while d.textlength(t, font=f_head) > maxw and t:
@@ -218,9 +215,20 @@ def main():
     f_also_right = ImageFont.truetype(REG, 8)
     draw.text((16, also_y+8), 'ALSO TODAY', font=f_also_label, fill=orange)
     right_text = 'Hasan execution cleared · RSF strikes Blue Nile · China water cannon · NZ Labour recount · Bolsonaro discharged · Sarov nuclear accident · Channel deaths · Botswana diamond tour'
-    # place right text aligned to right with padding
-    rt_w = draw.textlength(right_text, font=f_also_right)
-    draw.text((W-16-rt_w, also_y+10), right_text, font=f_also_right, fill=(180,180,180))
+    # left-align right text starting ~20px after ALSO TODAY label
+    start_x = 16 + draw.textlength('ALSO TODAY', font=f_also_label) + 20
+    avail = W - start_x - 16
+    # truncate without wrapping
+    rt = right_text
+    d = ImageDraw.Draw(Image.new('RGB',(1,1)))
+    while d.textlength(rt, font=f_also_right) > avail and rt:
+        rt = rt[:-1]
+    if rt != right_text:
+        if len(rt) > 3:
+            rt = rt[:-3] + '...'
+        else:
+            rt = '...'
+    draw.text((start_x, also_y+10), rt, font=f_also_right, fill=(180,180,180))
 
     # Footer three lines at y=955,970,985
     f_footer = ImageFont.truetype(REG, 8)
