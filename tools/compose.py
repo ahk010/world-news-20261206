@@ -239,7 +239,18 @@ def main():
         w = draw.textlength(t, font=f_footer)
         draw.text(((W-w)/2, 955 + i*15), t, font=f_footer, fill=(160,160,160))
 
-    last_y = max(last_y_photos, last_y_headlines, by_y+bar_h, 985+15)
+    # compute and print per-block last y coordinates for self-check
+    photos_last_y = last_y_photos
+    headlines_last_y = last_y_headlines
+    numbers_last_y = by_y + bar_h
+    also_last_y = also_y + also_h
+    footer_last_y = 985 + 15
+    print('photos_last_y:', photos_last_y)
+    print('headlines_last_y:', headlines_last_y)
+    print('numbers_last_y:', numbers_last_y)
+    print('also_last_y:', also_last_y)
+    print('footer_last_y:', footer_last_y)
+    last_y = max(photos_last_y, headlines_last_y, numbers_last_y, also_last_y, footer_last_y)
     if last_y > H:
         print('Warning: layout exceeds image height:', last_y)
     else:
